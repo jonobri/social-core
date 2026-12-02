@@ -1,0 +1,93 @@
+{
+  "slug": "homes-near-trains",
+  "alt": {
+    "01-press": "Press release card. Press release. Council backs more homes. Melbourne can fit more homes.",
+    "02-quote": "Quotes card. “Build near trains.” Jane Citizen.",
+    "quote": "Quotes card. “Build near trains.” Jane Citizen.",
+    "radio": "Radio (landscape) card. Example Radio. 14 November 2026. More homes. Image: A drawn landscape: sky, a cloud and green hills."
+  },
+  "posts": [
+    {
+      "id": "launch",
+      "variants": {
+        "linkedin": {
+          "text": "Our launch.\n\nhttps://yimby.melbourne/news/homes-near-trains",
+          "cards": [
+            {
+              "card": "01-press",
+              "format": "feed"
+            },
+            {
+              "card": "02-quote",
+              "format": "feed"
+            }
+          ],
+          "document": "Homes near trains"
+        },
+        "twitter": {
+          "text": "Our launch.\n\nhttps://yimby.melbourne/news/homes-near-trains",
+          "cards": [
+            {
+              "card": "quote",
+              "format": "feed"
+            }
+          ]
+        },
+        "bluesky": {
+          "text": "Our launch.\n\nhttps://yimby.melbourne/news/homes-near-trains",
+          "cards": [
+            {
+              "card": "quote",
+              "format": "feed"
+            }
+          ]
+        },
+        "instagram": {
+          "text": "Our launch.\n\nMore at yimby.melbourne",
+          "cards": [
+            {
+              "card": "01-press",
+              "format": "feed"
+            },
+            {
+              "card": "02-quote",
+              "format": "feed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "radio",
+      "variants": {
+        "linkedin": {
+          "text": "On air.\n\nhttps://yimby.melbourne/news/homes-near-trains",
+          "cards": [
+            {
+              "card": "radio",
+              "format": "landscape"
+            }
+          ]
+        },
+        "twitter": {
+          "text": "On air.\n\nhttps://yimby.melbourne/news/homes-near-trains",
+          "cards": [
+            {
+              "card": "radio",
+              "format": "landscape"
+            }
+          ]
+        },
+        "bluesky": {
+          "text": "On air.\n\nhttps://yimby.melbourne/news/homes-near-trains",
+          "cards": [
+            {
+              "card": "radio",
+              "format": "landscape"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

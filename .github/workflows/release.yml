@@ -1,0 +1,47 @@
+# Publishes @jonobri/social-core to GitHub Packages when a `v<version>` tag is pushed.
+# It doesn't rerun the suite: it checks that CI passed on the tagged commit and that the tag
+# matches package.json, then builds and publishes. About a minute.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag matches the package version
+        run: |
+          want="v$(node -p "require('./package.json').version")"
+          [ "$want" = "$GITHUB_REF_NAME" ] || { echo "::error::Tag $GITHUB_REF_NAME, but package.json says $want."; exit 1; }
+      - name: CI passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ok="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${GITHUB_SHA}&status=success" --jq '.total_count')"
+          [ "$ok" -gt 0 ] || { echo "::error::No successful CI run for ${GITHUB_SHA}. Push to main and wait for CI before tagging."; exit 1; }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: "@jonobri"
+      - run: pnpm install --frozen-lockfile
+      - name: Build and publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pnpm build
+          if npm view "@jonobri/social-core@$(node -p "require('./package.json').version")" version >/dev/null 2>&1; then
+            echo "This version is already published."; exit 0
+          fi
+          pnpm publish --no-git-checks
