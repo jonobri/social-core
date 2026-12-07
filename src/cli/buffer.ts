@@ -327,6 +327,8 @@ export async function runBufferCli(
         clean &&= !problems.length;
         console.log(`\n── ${post.id} → ${service} (${postLength(service, variant.text)})`);
         console.log(variant.text);
+        if (variant.reply !== undefined)
+          console.log(`↳ reply (${postLength(service, variant.reply)}): ${variant.reply}`);
         console.log(
           `${variant.document ? `PDF “${variant.document}” ` : ""}[${variant.cards.map(cardFile).join(", ")}]`,
         );

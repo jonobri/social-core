@@ -17,6 +17,12 @@ export interface PostVariant {
   cards: CardRef[];
   /** LinkedIn only: send the cards as one swipeable PDF with this title. */
   document?: string;
+  /**
+   * X only: a second post, sent as a reply to the first in a thread. X shows a post that
+   * carries a link to fewer people, so on X the link goes here and `text` has none. It says
+   * what the link is ("Listen here: <url>"), never the link alone.
+   */
+  reply?: string;
 }
 
 export interface SocialPost {

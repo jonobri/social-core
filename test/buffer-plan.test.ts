@@ -64,6 +64,24 @@ describe("createPostInput", () => {
     ).toMatchObject({ saveToDraft: false, mode: "customScheduled", dueAt: "2027-01-01T00:00:00Z" });
   });
 
+  it("sends an X post with a reply as a thread, the link in the second post", () => {
+    const input = createPostInput(set, job, urls, { kind: "draft" });
+    expect(input.text).toBe("On air.");
+    expect(input.metadata).toEqual({
+      twitter: {
+        thread: [
+          { text: "On air.", assets: input.assets },
+          { text: "Read more: https://yimby.melbourne/news/homes-near-trains", assets: [] },
+        ],
+      },
+    });
+  });
+
+  it("sends a post with no reply as one post", () => {
+    const li = pairChannels(set.posts.slice(1), channels).jobs.find((j) => j.service === "linkedin")!;
+    expect(createPostInput(set, li, urls, { kind: "draft" })).not.toHaveProperty("metadata");
+  });
+
   it("sends each image with its alt text", () => {
     expect(createPostInput(set, job, urls, { kind: "draft" }).assets).toEqual([
       { image: { url: urls.get("radio-landscape.jpg"), metadata: { altText: set.alt.radio } } },
@@ -119,6 +137,26 @@ describe("checkVariant", () => {
       /spaced em dash/,
     ],
     [
+      "a link in X's first post",
+      "twitter",
+      { text: "Our launch.\n\nhttps://yimby.melbourne/news/homes-near-trains", cards: [ref] },
+      /a link in the first post/,
+    ],
+    ["a reply off X", "linkedin", { text: "x", reply: "https://x.org", cards: [ref] }, /X only/],
+    ["an empty reply", "twitter", { text: "x", reply: " ", cards: [ref] }, /an empty reply/],
+    [
+      "a reply that is only a link",
+      "twitter",
+      { text: "x", reply: "https://yimby.melbourne/news/homes-near-trains", cards: [ref] },
+      /only a link/,
+    ],
+    [
+      "an X reply over 280",
+      "twitter",
+      { text: "x", reply: "x".repeat(281), cards: [ref] },
+      /reply is 281 characters, limit 280/,
+    ],
+    [
       "a story",
       "linkedin",
       { text: "x", cards: [{ card: "quote", format: "story" as const }] },
@@ -130,12 +168,14 @@ describe("checkVariant", () => {
     ).toMatch(problem);
   });
 
-  it("accepts an unspaced em dash and counts an X link as 23", () => {
+  it("accepts an unspaced em dash, and X's link in the reply, counted as 23", () => {
     expect(checkVariant(set, "linkedin", { text: "Homes—near trains", cards: [ref] }, all)).toEqual(
       [],
     );
-    const text = `${"x".repeat(255)}\n\nhttps://yimby.melbourne/news/${"a".repeat(80)}`;
-    expect(checkVariant(set, "twitter", { text, cards: [ref] }, all)).toEqual([]);
+    const reply = `${"x".repeat(255)}\n\nhttps://yimby.melbourne/news/${"a".repeat(80)}`;
+    expect(checkVariant(set, "twitter", { text: "x".repeat(280), reply, cards: [ref] }, all)).toEqual(
+      [],
+    );
   });
 
   it("rejects a card whose JPEG has not been shot", () => {

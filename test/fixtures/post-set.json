@@ -25,13 +25,14 @@
           "document": "Homes near trains"
         },
         "twitter": {
-          "text": "Our launch.\n\nhttps://yimby.melbourne/news/homes-near-trains",
+          "text": "Our launch.",
           "cards": [
             {
               "card": "quote",
               "format": "feed"
             }
-          ]
+          ],
+          "reply": "Read more: https://yimby.melbourne/news/homes-near-trains"
         },
         "bluesky": {
           "text": "Our launch.\n\nhttps://yimby.melbourne/news/homes-near-trains",
@@ -70,13 +71,14 @@
           ]
         },
         "twitter": {
-          "text": "On air.\n\nhttps://yimby.melbourne/news/homes-near-trains",
+          "text": "On air.",
           "cards": [
             {
               "card": "radio",
               "format": "landscape"
             }
-          ]
+          ],
+          "reply": "Read more: https://yimby.melbourne/news/homes-near-trains"
         },
         "bluesky": {
           "text": "On air.\n\nhttps://yimby.melbourne/news/homes-near-trains",

@@ -64,6 +64,9 @@ export function postLength(service: Service, text: string): number {
   return n;
 }
 
+/** A link in post text, as X sees one. */
+const LINK = /https?:\/\/\S/;
+
 /** The JPEG `social:shoot` writes beside each card's PNG: `social-out/<set>/<card>-<format>.jpg`. Buffer gets this file. */
 export const cardFile = (ref: CardRef) => `${ref.card}-${ref.format}.jpg`;
 
@@ -84,6 +87,17 @@ export function checkVariant(
   if (!variant.text.trim()) problems.push("no text");
   if (length > limit.text) problems.push(`${length} characters, limit ${limit.text}`);
   if (/\s—|—\s/.test(variant.text)) problems.push("spaced em dash");
+  if (service === "twitter" && LINK.test(variant.text))
+    problems.push("a link in the first post: X shows those to fewer people, so put it in `reply`");
+  if (variant.reply !== undefined) {
+    const replyLength = postLength(service, variant.reply);
+    if (service !== "twitter") problems.push("a reply is X only");
+    if (!variant.reply.trim()) problems.push("an empty reply");
+    else if (!variant.reply.replace(/https?:\/\/\S+/g, "").trim())
+      problems.push("a reply that is only a link: say what it is (“Listen here:”, “Read more:”)");
+    if (replyLength > limit.text) problems.push(`reply is ${replyLength} characters, limit ${limit.text}`);
+    if (/\s—|—\s/.test(variant.reply)) problems.push("spaced em dash in the reply");
+  }
   if (!variant.cards.length) problems.push("no cards");
   if (variant.document && service !== "linkedin") problems.push("document posts are LinkedIn only");
   if (!variant.document && variant.cards.length > limit.images)
@@ -139,6 +153,11 @@ export const jobKey = (job: Job) => `${job.post.id}/${job.channel.id}`;
 /** The PDF's name, and its key among the uploaded URLs. */
 export const documentName = (job: Job) => `${job.post.id}-${job.service}.pdf`;
 
+/**
+ * Buffer's input for one job. An X post with a `reply` goes as a thread: Buffer publishes
+ * `metadata.twitter.thread` in order, each post replying to the one before, and the first
+ * item must repeat the post's own text and assets.
+ */
 export function createPostInput(
   set: PostSet,
   job: Job,
@@ -146,6 +165,32 @@ export function createPostInput(
   delivery: Delivery,
 ) {
   const first = job.variant.cards[0];
+  const assets = job.variant.document
+    ? [
+        {
+          document: {
+            url: urls.get(documentName(job)),
+            thumbnailUrl: first ? urls.get(cardFile(first)) : undefined,
+            title: job.variant.document,
+          },
+        },
+      ]
+    : job.variant.cards.map((ref) => ({
+        image: { url: urls.get(cardFile(ref)), metadata: { altText: altFor(set, ref) } },
+      }));
+  const metadata =
+    job.service === "instagram"
+      ? { instagram: { type: "post", shouldShareToFeed: true } }
+      : job.service === "twitter" && job.variant.reply !== undefined
+        ? {
+            twitter: {
+              thread: [
+                { text: job.variant.text, assets },
+                { text: job.variant.reply, assets: [] },
+              ],
+            },
+          }
+        : undefined;
   return {
     channelId: job.channel.id,
     text: job.variant.text,
@@ -153,22 +198,8 @@ export function createPostInput(
     mode: delivery.kind === "at" ? "customScheduled" : "addToQueue",
     ...(delivery.kind === "at" ? { dueAt: delivery.dueAt } : {}),
     saveToDraft: delivery.kind === "draft",
-    assets: job.variant.document
-      ? [
-          {
-            document: {
-              url: urls.get(documentName(job)),
-              thumbnailUrl: first ? urls.get(cardFile(first)) : undefined,
-              title: job.variant.document,
-            },
-          },
-        ]
-      : job.variant.cards.map((ref) => ({
-          image: { url: urls.get(cardFile(ref)), metadata: { altText: altFor(set, ref) } },
-        })),
-    ...(job.service === "instagram"
-      ? { metadata: { instagram: { type: "post", shouldShareToFeed: true } } }
-      : {}),
+    assets,
+    ...(metadata ? { metadata } : {}),
   };
 }
 
