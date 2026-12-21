@@ -63,6 +63,10 @@ const stop = initViewer(); // or initViewer({ tile: "a.tile", card: ".my-card", 
 
 By default a tile is an `a.sc-tile` holding a `.sc-card`, viewed with the tiles of the same size in its `.sc-board-row`. `ViewerOptions` in `src/viewer.ts` lists the other selectors. Give each tile a `title`: the viewer shows it. Give it a `data-image` too, from `thumbs().shotImage`, and the viewer has a button that downloads the card's rendered PNG. Set the look with `--sc-viewer-paper`, `-ink`, `-hover`, `-link`, `-border` and `-font` on `:root`.
 
+### The sidebar
+
+`initBoardNav` from `@jonobri/social-core/board-nav` wires a set page's sidebar: format checkboxes that hide rows, the current group marked as you scroll, and `j` / `k` to jump between groups. `src/board-nav.ts` lists the markup it expects.
+
 ## Change and release
 
 1. Change `src/`, with tests, and run `pnpm run ci` (typecheck, test, build).
