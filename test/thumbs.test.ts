@@ -4,7 +4,7 @@ import { cardFile } from "../src/buffer/plan.js";
 import { thumbName, thumbs } from "../src/thumbs.js";
 
 const REPO = "/repo";
-const { thumbDir, thumbHref, thumbPath } = thumbs({
+const { thumbDir, thumbHref, thumbPath, imagePath } = thumbs({
   outDir: path.join(REPO, "social-out"),
   base: "/thumbs",
 });
@@ -53,6 +53,24 @@ describe("thumbnails", () => {
       ["", "01-leafy-feed.jpg"],
     ] as const) {
       expect(thumbPath(s, f), `${s} ${f}`).toBeUndefined();
+    }
+  });
+});
+
+describe("full-size images", () => {
+  it("are the set's PNGs, and no other file", () => {
+    expect(imagePath(set, "01-leafy-feed.png")).toBe(
+      path.join(REPO, "social-out", set, "01-leafy-feed.png"),
+    );
+    for (const [s, f] of [
+      [set, "01-leafy-feed.jpg"],
+      [set, "../01-leafy-feed.png"],
+      [set, "_thumbs/01-leafy-feed.png"],
+      [set, "..\\01-leafy-feed.png"],
+      ["..", "01-leafy-feed.png"],
+      ["", "01-leafy-feed.png"],
+    ] as const) {
+      expect(imagePath(s, f), `${s} ${f}`).toBeUndefined();
     }
   });
 });

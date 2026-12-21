@@ -7,6 +7,9 @@
  * page only when a card is clicked. Import it from `@jonobri/social-core/viewer`, not from the
  * package's index, which needs Node.
  *
+ * A tile with a `data-image` (the URL of its rendered PNG, from `thumbs().shotImage`) gets a
+ * button that downloads it.
+ *
  * A click with a modifier key still follows the tile's link, to the card at true size.
  *
  * It takes its look from custom properties on `:root`, each with a neutral default:
@@ -44,6 +47,9 @@ const CSS = `
 .sc-viewer-bar :is(button, a):focus-visible { outline: 2px solid currentColor; }
 .sc-viewer-bar button:disabled { opacity: 0.25; cursor: default; }
 .sc-viewer-bar a { color: var(--sc-viewer-link, inherit); }
+.sc-viewer-bar .sc-viewer-save { padding: 6px 12px; background: var(--sc-viewer-hover, #e5e5e5); color: inherit; text-decoration: none; }
+.sc-viewer-save:hover { text-decoration: underline; }
+.sc-viewer-save[hidden] { display: none; }
 .sc-viewer-count { font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { .sc-viewer-name { display: none; } }
 `;
@@ -63,6 +69,8 @@ interface Slide {
   /** What was clicked, or could have been. Focus returns to it. */
   link: HTMLAnchorElement;
   name: string;
+  /** Its rendered PNG, if there is one. */
+  image: string | undefined;
   node: HTMLElement;
   width: number;
   height: number;
@@ -95,7 +103,8 @@ export function initViewer({
   count.setAttribute("aria-live", "polite");
   const name = el("span", "sc-viewer-name");
   const full = el("a", "", "True size");
-  bar.append(back, count, next, name, full, shut);
+  const save = el("a", "sc-viewer-save", "Download PNG");
+  bar.append(back, count, next, name, save, full, shut);
   dialog.append(track, bar);
   document.head.append(style);
   document.body.append(dialog);
@@ -114,6 +123,7 @@ export function initViewer({
     return {
       link,
       name: from.title,
+      image: from.dataset.image,
       node,
       width: found.offsetWidth || parseFloat(found.style.width),
       height: found.offsetHeight || parseFloat(found.style.height),
@@ -131,6 +141,12 @@ export function initViewer({
     count.textContent = `${at + 1} / ${slides.length}`;
     name.textContent = slide.name;
     full.href = slide.link.href;
+    save.hidden = !slide.image;
+    if (slide.image) {
+      save.href = slide.image;
+      // "/thumbs/<set>/<card>-<format>.png" saves as "<set>-<card>-<format>.png".
+      save.download = new URL(save.href).pathname.split("/").slice(-2).join("-");
+    }
     back.disabled = at === 0;
     next.disabled = at === slides.length - 1;
   }

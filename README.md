@@ -61,7 +61,7 @@ import { initViewer } from "@jonobri/social-core/viewer";
 const stop = initViewer(); // or initViewer({ tile: "a.tile", card: ".my-card", group: ".row" })
 ```
 
-By default a tile is an `a.sc-tile` holding a `.sc-card`, viewed with the tiles of the same size in its `.sc-board-row`. `ViewerOptions` in `src/viewer.ts` lists the other selectors. Give each tile a `title`: the viewer shows it. Set the look with `--sc-viewer-paper`, `-ink`, `-hover`, `-link`, `-border` and `-font` on `:root`.
+By default a tile is an `a.sc-tile` holding a `.sc-card`, viewed with the tiles of the same size in its `.sc-board-row`. `ViewerOptions` in `src/viewer.ts` lists the other selectors. Give each tile a `title`: the viewer shows it. Give it a `data-image` too, from `thumbs().shotImage`, and the viewer has a button that downloads the card's rendered PNG. Set the look with `--sc-viewer-paper`, `-ink`, `-hover`, `-link`, `-border` and `-font` on `:root`.
 
 ## Change and release
 
