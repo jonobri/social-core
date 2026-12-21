@@ -12,7 +12,7 @@ import {
   POST_LIMITS,
   postLength,
 } from "../src/buffer/plan.js";
-import type { PostSet, Service } from "../src/buffer/types.js";
+import type { PostSet, Service, ThreadPost } from "../src/buffer/types.js";
 
 // What YIMBY Melbourne's studio builds for a press release with a carousel launch and a radio
 // spot (`postSet` in its model): written by that code, so these tests see a real set.
@@ -72,6 +72,27 @@ describe("createPostInput", () => {
         thread: [
           { text: "On air.", assets: input.assets },
           { text: "Read more: https://yimby.melbourne/news/homes-near-trains", assets: [] },
+        ],
+      },
+    });
+  });
+
+  it("sends an X thread in order, each post with its own cards, the link last", () => {
+    const press = { card: "01-press", format: "feed" };
+    const variant = { ...job.variant, thread: [{ text: "Two.", cards: [press] }] };
+    const files = new Map([...urls, ["01-press-feed.jpg", "https://x/press.jpg"]]);
+    const input = createPostInput(set, { ...job, variant }, files, { kind: "draft" });
+    expect(input.metadata).toEqual({
+      twitter: {
+        thread: [
+          { text: "On air.", assets: input.assets },
+          {
+            text: "Two.",
+            assets: [
+              { image: { url: "https://x/press.jpg", metadata: { altText: set.alt["01-press"] } } },
+            ],
+          },
+          { text: job.variant.reply, assets: [] },
         ],
       },
     });
@@ -166,6 +187,20 @@ describe("checkVariant", () => {
     expect(
       checkVariant(set, service, { ...variant, cards: [...variant.cards] }, all).join(),
     ).toMatch(problem);
+  });
+
+  it.each<[string, Service, ThreadPost, RegExp]>([
+    ["a thread off X", "linkedin", { text: "y", cards: [] }, /a thread is X only/],
+    ["a link inside a thread", "twitter", { text: "y https://x.org", cards: [] }, /a link in thread post 2/],
+    ["a thread post over 280", "twitter", { text: "y".repeat(281), cards: [] }, /post 2 is 281 characters, limit 280/],
+    [
+      "a thread card with no alt text",
+      "twitter",
+      { text: "y", cards: [{ card: "nope", format: "feed" }] },
+      /nope has no alt text/,
+    ],
+  ])("rejects %s", (_name, service, post, problem) => {
+    expect(checkVariant(set, service, { text: "x", thread: [post], cards: [ref] }, all).join()).toMatch(problem);
   });
 
   it("accepts an unspaced em dash, and X's link in the reply, counted as 23", () => {

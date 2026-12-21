@@ -67,6 +67,12 @@ export function postLength(service: Service, text: string): number {
 /** A link in post text, as X sees one. */
 const LINK = /https?:\/\/\S/;
 
+/** Every card a network's version of a post uses, a thread's included. */
+export const variantCards = (variant: PostVariant): CardRef[] => [
+  ...variant.cards,
+  ...(variant.thread ?? []).flatMap((p) => p.cards),
+];
+
 /** The JPEG `social:shoot` writes beside each card's PNG: `social-out/<set>/<card>-<format>.jpg`. Buffer gets this file. */
 export const cardFile = (ref: CardRef) => `${ref.card}-${ref.format}.jpg`;
 
@@ -89,6 +95,19 @@ export function checkVariant(
   if (/\s—|—\s/.test(variant.text)) problems.push("spaced em dash");
   if (service === "twitter" && LINK.test(variant.text))
     problems.push("a link in the first post: X shows those to fewer people, so put it in `reply`");
+  if (variant.thread && service !== "twitter") problems.push("a thread is X only");
+  variant.thread?.forEach((p, i) => {
+    // The first post is number 1.
+    const which = `thread post ${i + 2}`;
+    const n = postLength(service, p.text);
+    if (!p.text.trim()) problems.push(`${which} has no text`);
+    if (n > limit.text) problems.push(`${which} is ${n} characters, limit ${limit.text}`);
+    if (/\s—|—\s/.test(p.text)) problems.push(`spaced em dash in ${which}`);
+    if (LINK.test(p.text))
+      problems.push(`a link in ${which}: links go at the end of a thread, in \`reply\``);
+    if (p.cards.length > limit.images)
+      problems.push(`${which} has ${p.cards.length} images, limit ${limit.images}`);
+  });
   if (variant.reply !== undefined) {
     const replyLength = postLength(service, variant.reply);
     if (service !== "twitter") problems.push("a reply is X only");
@@ -102,7 +121,7 @@ export function checkVariant(
   if (variant.document && service !== "linkedin") problems.push("document posts are LinkedIn only");
   if (!variant.document && variant.cards.length > limit.images)
     problems.push(`${variant.cards.length} images, limit ${limit.images}`);
-  for (const ref of variant.cards) {
+  for (const ref of variantCards(variant)) {
     if (ref.format === "story")
       problems.push(`${ref.card} is a story; stories are posted by hand, not through Buffer`);
     if (!fileExists(cardFile(ref)))
@@ -154,7 +173,7 @@ export const jobKey = (job: Job) => `${job.post.id}/${job.channel.id}`;
 export const documentName = (job: Job) => `${job.post.id}-${job.service}.pdf`;
 
 /**
- * Buffer's input for one job. An X post with a `reply` goes as a thread: Buffer publishes
+ * Buffer's input for one job. An X post with a `thread` or a `reply` goes as a thread: Buffer publishes
  * `metadata.twitter.thread` in order, each post replying to the one before, and the first
  * item must repeat the post's own text and assets.
  */
@@ -164,6 +183,10 @@ export function createPostInput(
   urls: Map<string, string>,
   delivery: Delivery,
 ) {
+  const images = (cards: CardRef[]) =>
+    cards.map((ref) => ({
+      image: { url: urls.get(cardFile(ref)), metadata: { altText: altFor(set, ref) } },
+    }));
   const first = job.variant.cards[0];
   const assets = job.variant.document
     ? [
@@ -175,18 +198,18 @@ export function createPostInput(
           },
         },
       ]
-    : job.variant.cards.map((ref) => ({
-        image: { url: urls.get(cardFile(ref)), metadata: { altText: altFor(set, ref) } },
-      }));
+    : images(job.variant.cards);
+  const { thread = [], reply } = job.variant;
   const metadata =
     job.service === "instagram"
       ? { instagram: { type: "post", shouldShareToFeed: true } }
-      : job.service === "twitter" && job.variant.reply !== undefined
+      : job.service === "twitter" && (thread.length > 0 || reply !== undefined)
         ? {
             twitter: {
               thread: [
                 { text: job.variant.text, assets },
-                { text: job.variant.reply, assets: [] },
+                ...thread.map((p) => ({ text: p.text, assets: images(p.cards) })),
+                ...(reply !== undefined ? [{ text: reply, assets: [] }] : []),
               ],
             },
           }

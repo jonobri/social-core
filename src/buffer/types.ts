@@ -12,14 +12,22 @@ export interface CardRef {
   format: string;
 }
 
+/** One post of an X thread. */
+export interface ThreadPost {
+  text: string;
+  cards: CardRef[];
+}
+
 export interface PostVariant {
   text: string;
   cards: CardRef[];
   /** LinkedIn only: send the cards as one swipeable PDF with this title. */
   document?: string;
+  /** X only: more posts in a thread under the first, each with its own cards, before `reply`. */
+  thread?: ThreadPost[];
   /**
-   * X only: a second post, sent as a reply to the first in a thread. X shows a post that
-   * carries a link to fewer people, so on X the link goes here and `text` has none. It says
+   * X only: the last post of the thread, with no cards. X shows a post that carries a link
+   * to fewer people, so on X the link goes here and the posts above have none. It says
    * what the link is ("Listen here: <url>"), never the link alone.
    */
   reply?: string;
