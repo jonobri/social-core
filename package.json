@@ -1,7 +1,7 @@
 {
   "name": "@jonobri/social-core",
-  "version": "0.2.0",
-  "description": "Buffer posting, scheduling, ledgers, sync and set status for social-card studios (Inflection Points, YIMBY Melbourne, jonobri.com).",
+  "version": "0.3.0",
+  "description": "Buffer posting, scheduling, ledgers, sync, set status and a card viewer for social-card studios (Inflection Points, YIMBY Melbourne, jonobri.com).",
   "license": "UNLICENSED",
   "type": "module",
   "repository": {
@@ -41,6 +41,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
+    "happy-dom": "^21.0.4",
     "typescript": "^5.8.3",
     "vitest": "^4.1.11"
   },
