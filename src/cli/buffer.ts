@@ -96,6 +96,7 @@ import {
   pairChannels,
   parseAt,
   postLength,
+  variantCards,
   type Job,
 } from "../buffer/plan.js";
 import {
@@ -327,6 +328,11 @@ export async function runBufferCli(
         clean &&= !problems.length;
         console.log(`\n── ${post.id} → ${service} (${postLength(service, variant.text)})`);
         console.log(variant.text);
+        variant.thread?.forEach((p, i) =>
+          console.log(
+            `↳ ${i + 2} (${postLength(service, p.text)}): ${p.text} [${p.cards.map(cardFile).join(", ")}]`,
+          ),
+        );
         if (variant.reply !== undefined)
           console.log(`↳ reply (${postLength(service, variant.reply)}): ${variant.reply}`);
         console.log(
@@ -435,7 +441,7 @@ export async function runBufferCli(
     const urls = new Map<string, string>();
     // A document post needs its PDF and its first card, as the thumbnail.
     const images = todo.flatMap((j) =>
-      (j.variant.document ? j.variant.cards.slice(0, 1) : j.variant.cards).map(cardFile),
+      (j.variant.document ? j.variant.cards.slice(0, 1) : variantCards(j.variant)).map(cardFile),
     );
     for (const file of new Set(images)) {
       urls.set(

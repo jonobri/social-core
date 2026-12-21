@@ -47,7 +47,7 @@ await runBufferCli({
 
 Then `pnpm social:buffer channels | plan | send | update | schedule | sync | release | ledger`. `plan`, `channels`, `ledger` and `sync` post nothing.
 
-On X a post's link goes in a reply, never in the first post, because X shows a post with a link to fewer people. A studio puts the link in the X variant's `reply`, saying what it is (“Listen here: <url>”): `plan` refuses a link in X's first post and a reply that is only a link, and `send` posts the reply as a thread.
+On X a post's link goes in a reply, never in the first post, because X shows a post with a link to fewer people. A studio puts the link in the X variant's `reply`, saying what it is (“Listen here: <url>”): `plan` refuses a link in X's first post and a reply that is only a link, and `send` posts the reply as a thread. For a longer thread, `thread` holds the posts between the two, each with its own cards.
 
 The types (`PostSet`, `LedgerConfig`, `HostConfig`, `StatusSpec`) are in `src/buffer/types.ts`, `src/buffer/ledger.ts`, `src/buffer/host.ts` and `src/status.ts`.
 
