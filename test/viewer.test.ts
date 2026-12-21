@@ -51,6 +51,19 @@ it("opens a thumbnail as the tile with its link", () => {
   expect(dialog().querySelector(".sc-viewer-track .sc-card")!.textContent).toBe("two");
 });
 
+it("offers the rendered PNG of a card that has one", () => {
+  document.querySelector<HTMLElement>('[title="one"]')!.dataset.image = "/thumbs/my-set/01-one-feed.png";
+  click('[title="one"]');
+  const save = dialog().querySelector<HTMLAnchorElement>(".sc-viewer-save")!;
+  expect([save.hidden, save.getAttribute("href"), save.download]).toEqual([
+    false,
+    "/thumbs/my-set/01-one-feed.png",
+    "my-set-01-one-feed.png",
+  ]);
+  press("ArrowRight");
+  expect(save.hidden).toBe(true);
+});
+
 it("leaves a click with a modifier key to the link", () => {
   click('[title="one"]', { metaKey: true });
   expect(dialog().open).toBe(false);
