@@ -1,6 +1,6 @@
 # @jonobri/social-core
 
-What social-card studios share: Buffer's API, card hosting, LinkedIn PDFs, post checks, scheduling, the ledger of what was sent (with claims, so a post can't go twice), sync with Buffer, a set's status, card thumbnails, and the `social:buffer` command.
+What social-card studios share: Buffer's API, card hosting, LinkedIn PDFs, post checks, scheduling, the ledger of what was sent (with claims, so a post can't go twice), sync with Buffer, a set's status, card thumbnails, the `social:buffer` command, and a viewer for a set's page.
 
 A studio keeps its own cards, sets, copy and pages, and hands the core its settings. Studios that use it:
 
@@ -50,6 +50,18 @@ Then `pnpm social:buffer channels | plan | send | update | schedule | sync | rel
 On X a post's link goes in a reply, never in the first post, because X shows a post with a link to fewer people. A studio puts the link in the X variant's `reply`, saying what it is (“Listen here: <url>”): `plan` refuses a link in X's first post and a reply that is only a link, and `send` posts the reply as a thread.
 
 The types (`PostSet`, `LedgerConfig`, `HostConfig`, `StatusSpec`) are in `src/buffer/types.ts`, `src/buffer/ledger.ts`, `src/buffer/host.ts` and `src/status.ts`.
+
+### The card viewer
+
+On a set's page, a click on a card opens it large, and the arrow keys or a swipe move through the cards beside it. It runs in the browser and needs no framework:
+
+```ts
+import { initViewer } from "@jonobri/social-core/viewer";
+
+const stop = initViewer(); // or initViewer({ tile: "a.tile", card: ".my-card", group: ".row" })
+```
+
+By default a tile is an `a.sc-tile` holding a `.sc-card`, viewed with the tiles of the same size in its `.sc-board-row`. `ViewerOptions` in `src/viewer.ts` lists the other selectors. Give each tile a `title`: the viewer shows it. Set the look with `--sc-viewer-paper`, `-ink`, `-hover`, `-link`, `-border` and `-font` on `:root`.
 
 ## Change and release
 
